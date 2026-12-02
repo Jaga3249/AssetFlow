@@ -1,13 +1,17 @@
 import { getRequestConfig } from "next-intl/server";
-import { hasLocale } from "next-intl";
+import { cookies } from "next/headers";
 
 import { routing } from "./routing";
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  const requested = await requestLocale;
+export default getRequestConfig(async () => {
+  const cookieStore = await cookies();
 
-  const locale = hasLocale(routing.locales, requested)
-    ? requested
+  const cookieLocale = cookieStore.get("locale")?.value;
+
+  const locale = routing.locales.includes(
+    cookieLocale as (typeof routing.locales)[number],
+  )
+    ? (cookieLocale as (typeof routing.locales)[number])
     : routing.defaultLocale;
 
   return {
