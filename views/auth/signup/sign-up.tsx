@@ -1,69 +1,105 @@
 "use client";
 
 import {
-  ActionIcon,
   Anchor,
   Button,
   Flex,
   Group,
   Modal,
+  PasswordInput,
   Text,
   TextInput,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconEye, IconLock } from "@tabler/icons-react";
+import { IconLock } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 
+import { SignUpFormValues, SignUpValidationSchema } from "./vaidation";
+import { useForm } from "@/components/use-form";
+
 export const SignUp = () => {
-  const [opened, { open, close }] = useDisclosure(true);
+  const [opened, { close }] = useDisclosure(true);
   const t = useTranslations();
+
+  const form = useForm<SignUpFormValues>({
+    initialValues: {
+      firstname: "",
+      lastname: "",
+      email: "",
+      password: "",
+      confirmPassword: "",
+    },
+    schema: SignUpValidationSchema,
+  });
+
+  const handleSubmit = (values: SignUpFormValues) => {
+    console.log(values);
+  };
+
   return (
-    <Modal opened={opened} onClose={close} title="Authentication" centered>
-      <Flex direction="column" gap="md">
-        <Group>
-          <TextInput
-            label={t("auth.firstname")}
-            required
-            placeholder={t("auth.your-firstname")}
-          />
-          <TextInput
-            label={t("auth.lastname")}
-            required
-            placeholder={t("auth.your-lastname")}
-          />
-        </Group>
-        <TextInput
-          label={t("auth.email")}
-          required
-          placeholder={t("auth.your-email")}
-          leftSection="@"
-        />
-        <TextInput
-          leftSection={<IconLock stroke={2} size={20} />}
-          rightSection={<IconEye stroke={2} size={20} />}
-          label={t("auth.password")}
-          required
-          placeholder={t("auth.your-password")}
-        />
-        <TextInput
-          leftSection={<IconLock stroke={2} size={20} />}
-          rightSection={<IconEye stroke={2} size={20} />}
-          label={t("auth.confirm-password")}
-          required
-          placeholder={t("auth.your-confirm-password")}
-        />
-        <Group justify="space-between" align="center">
-          <Group gap="0">
-            <Text c="gray.5" fw={500} size="sm">
-              {t("auth.have-an-account")}
-            </Text>
-            <Anchor underline="always" href="#">
-              {t("auth.login")}
-            </Anchor>
+    <Modal opened={opened} onClose={close} title={t("asset-flow")} centered>
+      <form onSubmit={form.onSubmit(handleSubmit)}>
+        <Flex direction="column" gap="md">
+          <Group grow>
+            <TextInput
+              label={t("auth.firstname")}
+              withAsterisk
+              placeholder={t("auth.your-firstname")}
+              key={form.key("firstname")}
+              {...form.getInputProps("firstname")}
+            />
+
+            <TextInput
+              label={t("auth.lastname")}
+              withAsterisk
+              placeholder={t("auth.your-lastname")}
+              key={form.key("lastname")}
+              {...form.getInputProps("lastname")}
+            />
           </Group>
-          <Button>{t("register")}</Button>
-        </Group>
-      </Flex>
+
+          <TextInput
+            label={t("auth.email")}
+            withAsterisk
+            placeholder={t("auth.your-email")}
+            leftSection="@"
+            key={form.key("email")}
+            {...form.getInputProps("email")}
+          />
+
+          <PasswordInput
+            leftSection={<IconLock size={20} />}
+            label={t("auth.password")}
+            withAsterisk
+            placeholder={t("auth.your-password")}
+            key={form.key("password")}
+            {...form.getInputProps("password")}
+          />
+
+          <PasswordInput
+            leftSection={<IconLock size={20} />}
+            label={t("auth.confirm-password")}
+            withAsterisk
+            placeholder={t("auth.your-confirm-password")}
+            key={form.key("confirmPassword")}
+            {...form.getInputProps("confirmPassword")}
+          />
+
+          <Group justify="space-between" align="center">
+            <Group gap={0}>
+              <Text c="gray.5" fw={500} size="sm">
+                {t("auth.have-an-account")}
+              </Text>
+
+              <Anchor underline="always" href="#">
+                {t("auth.login")}
+              </Anchor>
+            </Group>
+
+            <Button type="submit">{t("auth.register")}</Button>
+          </Group>
+        </Flex>
+      </form>
     </Modal>
   );
 };
