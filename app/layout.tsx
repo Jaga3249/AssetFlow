@@ -1,12 +1,13 @@
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 
-import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
+import { mantineHtmlProps, MantineProvider } from "@mantine/core";
 
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
+import { theme } from "@/theme/theme";
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -24,14 +25,17 @@ export default async function LocaleLayout({ children }: LocaleLayoutProps) {
 
   return (
     <html {...mantineHtmlProps} lang={locale}>
-      <head>
+      {/* <head>
         <ColorSchemeScript defaultColorScheme="light" />
-      </head>
+      </head> */}
 
       <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          {children}
-        </NextIntlClientProvider>
+        {" "}
+        <MantineProvider theme={theme}>
+          <NextIntlClientProvider locale={locale} messages={messages}>
+            {children}
+          </NextIntlClientProvider>
+        </MantineProvider>
       </body>
     </html>
   );

@@ -1,0 +1,32 @@
+.label {
+  color: var(--mantine-color-gray-5);
+  font-size: 13px;
+  font-weight: 600;
+}
+.visibleToggle {
+  color: var(--mantine-color-gray-6);
+  /* color: var(--mantine-color-gray-7); */
+}
+.visibleToggle:hover {
+  color: var(--mantine-color-gray-6);
+}
+.overlay {
+  background: url("/overlay.jpg") center / cover no-repeat !important;
+}
+.loginText {
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 400;
+}
+
+.loginLink {
+  color: var(--mantine-color-primary-6);
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  transition: color 150ms ease;
+}
+
+.loginLink:hover {
+  color: var(--mantine-color-primary-8);
+  text-decoration: underline;
+}
