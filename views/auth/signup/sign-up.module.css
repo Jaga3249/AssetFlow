@@ -1,22 +1,55 @@
+.wrapper {
+  min-height: 100vh;
+  background: var(--mantine-color-body);
+}
+
+.imageSection {
+  min-height: 100vh;
+  background: url("/overlay.jpg") center / cover no-repeat;
+}
+
+.imageOverlay {
+  min-height: 100vh;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(
+    135deg,
+    rgba(10, 15, 30, 0.85),
+    rgba(10, 15, 30, 0.45)
+  );
+}
+
+.imageContent {
+  margin-block: auto;
+}
+
+.formSection {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0px 32px;
+}
+
 .label {
   color: var(--mantine-color-gray-5);
   font-size: 13px;
   font-weight: 600;
 }
+
 .visibleToggle {
   color: var(--mantine-color-gray-6);
-  /* color: var(--mantine-color-gray-7); */
 }
+
 .visibleToggle:hover {
-  color: var(--mantine-color-gray-6);
+  color: var(--mantine-color-gray-7);
 }
-.overlay {
-  background: url("/overlay.jpg") center / cover no-repeat !important;
-}
+
 .loginText {
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-sm);
-  font-weight: 400;
 }
 
 .loginLink {
@@ -29,4 +62,10 @@
 .loginLink:hover {
   color: var(--mantine-color-primary-8);
   text-decoration: underline;
+}
+
+@media (max-width: 767px) {
+  .formSection {
+    padding: 32px 20px;
+  }
 }
