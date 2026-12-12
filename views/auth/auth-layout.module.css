@@ -1,0 +1,47 @@
+.wrapper {
+  min-height: 100vh;
+  background: var(--mantine-color-body);
+}
+
+.imageSection {
+  position: relative;
+  min-height: 100vh;
+  background-image: url("../../public/overlay.jpg");
+  background-position: center;
+  background-size: cover;
+}
+
+.imageOverlay {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+  padding: 48px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, rgb(15 23 42 / 90%), rgb(15 23 42 / 45%));
+}
+
+.imageContent {
+  margin-block: auto;
+}
+
+.formSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 24px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .imageSection {
+    display: none;
+  }
+
+  .formSection {
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+}

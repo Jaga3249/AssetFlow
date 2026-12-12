@@ -12,7 +12,9 @@
     "your-confirm-password": "Your confirm password",
     "have-an-account": "Have an account?",
     "login": "Login",
-    "register": "Register"
+    "register": "Register",
+    "create-account": "Create account",
+    "create-account-description": "Start Managing Your Assets Today."
   },
   "asset-flow": "AssetFlow"
 }
