@@ -1,4 +1,5 @@
 {
+  "dashboard": "Dashboard",
   "auth": {
     "email": "Email",
     "password": "Password",
@@ -14,7 +15,9 @@
     "login": "Login",
     "register": "Register",
     "create-account": "Create account",
-    "create-account-description": "Start Managing Your Assets Today."
+    "create-account-description": "Start Managing Your Assets Today.",
+    "login-description": "Welcome back! Please login to your account.",
+    "dont-have-an-account": "Don't have an account?"
   },
   "asset-flow": "AssetFlow"
 }

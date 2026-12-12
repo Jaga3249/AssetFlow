@@ -1,4 +1,4 @@
-import { supabase } from "@/supabase/supabase";
+import { supabase } from "@/supabase/client";
 import { EmployeePayload } from "./types";
 
 export const createEmployee = async (employee: EmployeePayload) => {

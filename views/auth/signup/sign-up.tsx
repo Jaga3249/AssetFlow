@@ -21,8 +21,11 @@ import { signUp } from "@/services/auth.service";
 import { SignUpFormValues, SignUpValidationSchema } from "./vaidation";
 import { AuthLayout } from "../components/auth-layout";
 import classes from "./sign-up.module.css";
+import { routes } from "@/routes/routes";
+import { useRouter } from "next/navigation";
 
 export const SignUp = () => {
+  const router = useRouter();
   const t = useTranslations();
 
   const form = useForm<SignUpFormValues>({
@@ -48,6 +51,7 @@ export const SignUp = () => {
       email: values.email,
       password: values.password,
     });
+    router.push(routes.login);
   };
 
   const textFields = [
@@ -124,7 +128,7 @@ export const SignUp = () => {
             <Text className={classes.loginText}>
               {t("auth.have-an-account")}
             </Text>
-            <Anchor href="/login" className={classes.loginLink}>
+            <Anchor href={routes.login} className={classes.loginLink}>
               {t("auth.login")}
             </Anchor>
           </Group>

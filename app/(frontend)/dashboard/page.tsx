@@ -1,7 +1,9 @@
+"use client";
+
 import { Text } from "@mantine/core";
 import { useTranslations } from "next-intl";
-function Dashboard() {
+const Dashboard = () => {
   const t = useTranslations();
-  return <Text>{t("HomePage.title")}</Text>;
-}
+  return <Text>{t("dashboard")}</Text>;
+};
 export default Dashboard;

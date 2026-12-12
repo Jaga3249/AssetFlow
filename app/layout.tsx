@@ -1,6 +1,15 @@
+// import { RootLayout } from "@/components/root-layout/root-layout";
+
+// export default function FrontendLayout({
+//   children,
+// }: {
+//   children: React.ReactNode;
+// }) {
+//   return <RootLayout>{children}</RootLayout>;
+// }
+
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
-
 import { mantineHtmlProps, MantineProvider } from "@mantine/core";
 
 import { NextIntlClientProvider } from "next-intl";
@@ -8,6 +17,7 @@ import { getLocale, getMessages } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
 import { theme } from "@/theme/theme";
+import RootLayout from "@/components/root-layout/root-layout";
 
 interface LocaleLayoutProps {
   children: React.ReactNode;
@@ -25,15 +35,11 @@ export default async function LocaleLayout({ children }: LocaleLayoutProps) {
 
   return (
     <html {...mantineHtmlProps} lang={locale}>
-      {/* <head>
-        <ColorSchemeScript defaultColorScheme="light" />
-      </head> */}
-
       <body>
         {" "}
         <MantineProvider theme={theme}>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            {children}
+            <RootLayout>{children}</RootLayout>
           </NextIntlClientProvider>
         </MantineProvider>
       </body>
