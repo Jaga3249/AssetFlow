@@ -13,23 +13,24 @@ import {
 } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
-
-import { useForm } from "@/components/use-form";
-import { useMutation } from "@/hooks/use-mutation";
-import { signUp } from "@/services/auth.service";
-
-import { SignUpFormValues, SignUpValidationSchema } from "./vaidation";
-import { AuthLayout } from "../components/auth-layout";
-import classes from "./sign-up.module.css";
-import { routes } from "@/routes/routes";
 import { useRouter } from "next/navigation";
+
+import { useFormStore } from "@/components/use-form-store";
+import { useMutation } from "@/hooks/use-mutation";
+import { routes } from "@/routes/routes";
+
+import { AuthLayout } from "../components/auth-layout";
+import { SignUpFormValues, SignUpValidationSchema } from "./vaidation";
+import classes from "./sign-up.module.css";
+import { registerOrganization } from "@/services/organization/organization.service";
 
 export const SignUp = () => {
   const router = useRouter();
   const t = useTranslations();
 
-  const form = useForm<SignUpFormValues>({
+  const form = useFormStore<SignUpFormValues>({
     initialValues: {
+      organizationName: "",
       firstname: "",
       lastname: "",
       email: "",
@@ -41,31 +42,38 @@ export const SignUp = () => {
 
   const { trigger: save, isMutating: loading } = useMutation({
     key: ["signup-featcher"],
-    mutationFn: signUp,
+    mutationFn: registerOrganization,
   });
 
   const handleSubmit = async (values: SignUpFormValues) => {
     await save({
+      organizationName: values.organizationName,
       firstName: values.firstname,
       lastName: values.lastname,
       email: values.email,
       password: values.password,
     });
+
     router.push(routes.login);
   };
 
   const textFields = [
-    { name: "firstname", label: "firstname", placeholder: "your-firstname" },
-    { name: "lastname", label: "lastname", placeholder: "your-lastname" },
-    { name: "email", label: "email", placeholder: "your-email" },
+    {
+      name: "organizationName",
+      label: "organization-name",
+      placeholder: "organization-name",
+    },
+    { name: "firstname", label: "firstname", placeholder: "firstname" },
+    { name: "lastname", label: "lastname", placeholder: "lastname" },
+    { name: "email", label: "email", placeholder: "email" },
   ] as const;
 
   const passwordFields = [
-    { name: "password", label: "password", placeholder: "your-password" },
+    { name: "password", label: "password", placeholder: "password" },
     {
       name: "confirmPassword",
       label: "confirm-password",
-      placeholder: "your-confirm-password",
+      placeholder: "confirm-password",
     },
   ] as const;
 

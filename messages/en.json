@@ -1,23 +1,40 @@
 {
   "dashboard": "Dashboard",
   "auth": {
+    "welcome-back": "Welcome Back",
     "email": "Email",
     "password": "Password",
     "confirm-password": "Confirm Password",
     "firstname": "FirstName",
     "lastname": "LastName",
-    "your-firstname": "Your first name",
-    "your-lastname": "Your last name",
-    "your-email": "Your email",
-    "your-password": "Your password",
-    "your-confirm-password": "Your confirm password",
     "have-an-account": "Have an account?",
     "login": "Login",
     "register": "Register",
     "create-account": "Create account",
     "create-account-description": "Start Managing Your Assets Today.",
     "login-description": "Welcome back! Please login to your account.",
-    "dont-have-an-account": "Don't have an account?"
+    "dont-have-an-account": "Don't have an account?",
+    "organization-name": "Organization Name",
+    "manage-assets": "Manage your assets.",
+    "simplify-workflow": "Simplify your workflow.",
+    "description": "Keep track of your company assets, manage assignments, and streamline your operations with AssetFlow.",
+    "copyright": "© {year} AssetFlow. All rights reserved."
   },
-  "asset-flow": "AssetFlow"
+  "asset-flow": "AssetFlow",
+  "validation": {
+    "organization-name-required": "Organization name must be at least 2 characters",
+    "firstname-required": "First name must be at least 2 characters",
+    "lastname-required": "Last name must be at least 2 characters",
+    "password-min-length": "Password must be at least 6 characters",
+    "confirm-password-required": "Please confirm your password",
+    "passwords-do-not-match": "Passwords do not match",
+    "invalid-email": "Please enter a valid email address",
+    "password-required": "Password is required"
+  },
+  "header": {
+    "organization-owner": "Organization Owner"
+  },
+  "common": {
+    "logout": "Logout"
+  }
 }

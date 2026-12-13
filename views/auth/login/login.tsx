@@ -13,22 +13,22 @@ import {
 } from "@mantine/core";
 import { IconLock } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
-import { useForm } from "@/components/use-form";
+import { useFormStore } from "@/components/use-form-store";
 import { useMutation } from "@/hooks/use-mutation";
+import { routes } from "@/routes/routes";
 
 import { AuthLayout } from "../components/auth-layout";
 import classes from "./login.module.css";
 import { LoginFormValues, LoginValidationSchema } from "./validation";
-import { login } from "@/services/auth.service";
-import { routes } from "@/routes/routes";
-import { useRouter } from "next/navigation";
+import { login } from "@/services/organization/organization.service";
 
 export const LoginPage = () => {
   const t = useTranslations();
   const router = useRouter();
 
-  const form = useForm<LoginFormValues>({
+  const form = useFormStore<LoginFormValues>({
     initialValues: {
       email: "",
       password: "",
@@ -46,35 +46,29 @@ export const LoginPage = () => {
       email: values.email,
       password: values.password,
     });
+
     router.push(routes.dashboard);
   };
 
   return (
     <AuthLayout>
-      <Container size={460} w="100%">
-        <Stack gap="xl">
-          <Stack gap={4}>
+      <Container size={420} w="100%">
+        <Stack gap={32}>
+          <Stack gap={8}>
             <Title order={2} fw={700} ta="center">
-              {t("auth.login")}
+              {t("auth.welcome-back")}
             </Title>
 
-            <Text
-              c="dimmed"
-              size="sm"
-              ta="center"
-              tt="uppercase"
-              fw={500}
-              style={{ letterSpacing: "1px" }}
-            >
+            <Text c="dimmed" size="sm" ta="center">
               {t("auth.login-description")}
             </Text>
           </Stack>
 
           <form onSubmit={form.onSubmit(handleSubmit)}>
-            <Stack gap="md">
+            <Stack gap="lg">
               <TextInput
                 label={t("auth.email")}
-                placeholder={t("auth.your-email")}
+                placeholder={t("auth.email")}
                 withAsterisk
                 leftSection="@"
                 classNames={{ label: classes.label }}
@@ -83,7 +77,7 @@ export const LoginPage = () => {
 
               <PasswordInput
                 label={t("auth.password")}
-                placeholder={t("auth.your-password")}
+                placeholder={t("auth.password")}
                 leftSection={<IconLock size={20} />}
                 withAsterisk
                 classNames={{
@@ -93,7 +87,7 @@ export const LoginPage = () => {
                 {...form.getInputProps("password")}
               />
 
-              <Button type="submit" fullWidth mt="sm" loading={loading}>
+              <Button type="submit" fullWidth mt="xs" loading={loading}>
                 {t("auth.login")}
               </Button>
             </Stack>
