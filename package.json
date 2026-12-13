@@ -11,7 +11,8 @@
     "check-type": "tsc --noEmit",
     "stylelint": "stylelint '**/*.css' --cache",
     "format:test": "oxfmt -c oxfmt.config.mjs --check \"**/*.{ts,tsx,css}\"",
-    "format:write": "oxfmt -c oxfmt.config.mjs --write \"**/*.{ts,tsx,css}\""
+    "format:write": "oxfmt -c oxfmt.config.mjs --write \"**/*.{ts,tsx,css}\"",
+    "prepush": "npm run check-type && npm run lint && npm run build"
   },
   "dependencies": {
     "@mantine/core": "9.6.0",

@@ -1,4 +1,4 @@
-import { supabase } from "@/supabase/supabase";
+import { supabase } from "@/supabase/client";
 
 interface SignUpPayload {
   firstName: string;
