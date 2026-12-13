@@ -27,19 +27,18 @@ export const AuthLayout = ({ children }: AuthLayoutProps) => {
 
           <Stack gap="xs" className={classes.imageContent}>
             <Title order={1} c="white" size="2.5rem">
-              Manage your assets.
+              {t("auth.manage-assets")}
               <br />
-              Simplify your workflow.
+              {t("auth.simplify-workflow")}
             </Title>
 
             <Text c="gray.2" size="md" maw={420}>
-              Keep track of your company assets, manage assignments, and
-              streamline your operations with AssetFlow.
+              {t("auth.description")}
             </Text>
           </Stack>
 
           <Text c="gray.4" size="xs">
-            © 2026 AssetFlow. All rights reserved.
+            {t("auth.copyright", { year: 2026 })}
           </Text>
         </div>
       </Grid.Col>

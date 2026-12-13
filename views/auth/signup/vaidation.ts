@@ -2,14 +2,23 @@ import { z } from "zod";
 
 export const SignUpValidationSchema = z
   .object({
-    firstname: z.string().min(2, "First name is required"),
-    lastname: z.string().min(2, "Last name is required"),
-    email: z.email("Invalid email address"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
-    confirmPassword: z.string().min(1, "Please confirm your password"),
+    organizationName: z
+      .string()
+      .trim()
+      .min(2, "validation.organization-name-required"),
+
+    firstname: z.string().trim().min(2, "validation.firstname-required"),
+
+    lastname: z.string().trim().min(2, "validation.lastname-required"),
+
+    email: z.email("validation.invalid-email"),
+
+    password: z.string().min(6, "validation.password-min-length"),
+
+    confirmPassword: z.string().min(1, "validation.confirm-password-required"),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: "Passwords do not match",
+    message: "validation.passwords-do-not-match",
     path: ["confirmPassword"],
   });
 

@@ -1,21 +1,24 @@
-import { redirect } from "next/navigation";
-import { routes } from "@/routes/routes";
-import { supabaseServerClient } from "@/supabase/server";
-import { RootLayoutClient } from "./root-layout-client";
+"use client";
+import { sidebarConfig } from "@/sidebar-config";
+import { AppShell } from "@mantine/core";
+import { Header } from "../header";
+import { Sidebar } from "../sidebar";
 
 interface RootLayoutProps {
   children: React.ReactNode;
 }
 
-const RootLayout = async ({ children }: RootLayoutProps) => {
-  const supabase = await supabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    redirect(routes.login);
-  }
-
-  return <RootLayoutClient>{children}</RootLayoutClient>;
+const RootLayout = ({ children }: RootLayoutProps) => {
+  return (
+    <AppShell
+      header={{ height: 50 }}
+      navbar={{ width: 240, breakpoint: "sm" }}
+      padding="md"
+    >
+      <Header />
+      <Sidebar sidebarConfig={sidebarConfig} />
+      <AppShell.Main>{children}</AppShell.Main>
+    </AppShell>
+  );
 };
 export default RootLayout;

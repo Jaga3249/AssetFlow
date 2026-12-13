@@ -4,7 +4,7 @@ interface UseFetchProps<TData> extends Omit<
   SWRConfiguration<TData, Error>,
   "suspense"
 > {
-  key: string | null;
+  key: string[] | null;
   fetchFn: () => Promise<TData>;
   suspense?: boolean;
 }
