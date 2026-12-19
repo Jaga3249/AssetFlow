@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Alert,
   Anchor,
   Button,
   Container,
@@ -11,7 +12,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { IconLock } from "@tabler/icons-react";
+import { IconAlertCircle, IconLock } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
@@ -36,7 +37,11 @@ export const LoginPage = () => {
     schema: LoginValidationSchema,
   });
 
-  const { trigger: save, isMutating: loading } = useMutation({
+  const {
+    trigger: save,
+    isMutating: loading,
+    error,
+  } = useMutation({
     key: ["login-fetcher"],
     mutationFn: login,
   });
@@ -86,7 +91,11 @@ export const LoginPage = () => {
                 }}
                 {...form.getInputProps("password")}
               />
-
+              {error && (
+                <Alert color="red" title="Error" icon={<IconAlertCircle />}>
+                  {error.message}
+                </Alert>
+              )}
               <Button type="submit" fullWidth mt="xs" loading={loading}>
                 {t("auth.login")}
               </Button>

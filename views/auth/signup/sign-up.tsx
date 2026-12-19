@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Alert,
   Anchor,
   Button,
   Container,
@@ -11,23 +12,34 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { IconLock } from "@tabler/icons-react";
+import { IconAlertCircle, IconLock } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import { useFormStore } from "@/components/use-form-store";
 import { useMutation } from "@/hooks/use-mutation";
 import { routes } from "@/routes/routes";
+import { registerOrganization } from "@/services/organization/organization.service";
 
 import { AuthLayout } from "../components/auth-layout";
-import { SignUpFormValues, SignUpValidationSchema } from "./vaidation";
 import classes from "./sign-up.module.css";
-import { registerOrganization } from "@/services/organization/organization.service";
+import { SignUpFormValues, SignUpValidationSchema } from "./vaidation";
+
+const textFields = [
+  { name: "organizationName", label: "organization-name", placeholder: "organization-name" },
+  { name: "firstname", label: "firstname", placeholder: "firstname" },
+  { name: "lastname", label: "lastname", placeholder: "lastname" },
+  { name: "email", label: "email", placeholder: "email" },
+] as const;
+
+const passwordFields = [
+  { name: "password", label: "password", placeholder: "password" },
+  { name: "confirmPassword", label: "confirm-password", placeholder: "confirm-password" },
+] as const;
 
 export const SignUp = () => {
   const router = useRouter();
   const t = useTranslations();
-
   const form = useFormStore<SignUpFormValues>({
     initialValues: {
       organizationName: "",
@@ -39,8 +51,7 @@ export const SignUp = () => {
     },
     schema: SignUpValidationSchema,
   });
-
-  const { trigger: save, isMutating: loading } = useMutation({
+  const { trigger: save, isMutating: loading, error } = useMutation({
     key: ["signup-featcher"],
     mutationFn: registerOrganization,
   });
@@ -53,29 +64,8 @@ export const SignUp = () => {
       email: values.email,
       password: values.password,
     });
-
     router.push(routes.login);
   };
-
-  const textFields = [
-    {
-      name: "organizationName",
-      label: "organization-name",
-      placeholder: "organization-name",
-    },
-    { name: "firstname", label: "firstname", placeholder: "firstname" },
-    { name: "lastname", label: "lastname", placeholder: "lastname" },
-    { name: "email", label: "email", placeholder: "email" },
-  ] as const;
-
-  const passwordFields = [
-    { name: "password", label: "password", placeholder: "password" },
-    {
-      name: "confirmPassword",
-      label: "confirm-password",
-      placeholder: "confirm-password",
-    },
-  ] as const;
 
   return (
     <AuthLayout>
@@ -85,14 +75,7 @@ export const SignUp = () => {
             <Title order={2} fw={700} ta="center">
               {t("auth.create-account")}
             </Title>
-            <Text
-              c="dimmed"
-              size="sm"
-              ta="center"
-              tt="uppercase"
-              fw={500}
-              style={{ letterSpacing: "1px" }}
-            >
+            <Text c="dimmed" size="sm" ta="center" tt="uppercase" fw={500} style={{ letterSpacing: "1px" }}>
               {t("auth.create-account-description")}
             </Text>
           </Stack>
@@ -110,7 +93,6 @@ export const SignUp = () => {
                   {...form.getInputProps(name)}
                 />
               ))}
-
               {passwordFields.map(({ name, label, placeholder }) => (
                 <PasswordInput
                   key={form.key(name)}
@@ -118,14 +100,15 @@ export const SignUp = () => {
                   placeholder={t(`auth.${placeholder}`)}
                   leftSection={<IconLock size={20} />}
                   withAsterisk
-                  classNames={{
-                    label: classes.label,
-                    visibilityToggle: classes.visibleToggle,
-                  }}
+                  classNames={{ label: classes.label, visibilityToggle: classes.visibleToggle }}
                   {...form.getInputProps(name)}
                 />
               ))}
-
+              {error && (
+                <Alert color="red" title="Error" icon={<IconAlertCircle />}>
+                  {error.message}
+                </Alert>
+              )}
               <Button type="submit" fullWidth mt="sm" loading={loading}>
                 {t("auth.register")}
               </Button>
@@ -133,9 +116,7 @@ export const SignUp = () => {
           </form>
 
           <Group justify="center" gap={4}>
-            <Text className={classes.loginText}>
-              {t("auth.have-an-account")}
-            </Text>
+            <Text className={classes.loginText}>{t("auth.have-an-account")}</Text>
             <Anchor href={routes.login} className={classes.loginLink}>
               {t("auth.login")}
             </Anchor>
