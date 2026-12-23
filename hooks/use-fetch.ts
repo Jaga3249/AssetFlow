@@ -12,7 +12,7 @@ interface UseFetchProps<TData> extends Omit<
 export const useFetch = <TData>({
   key,
   fetchFn,
-  suspense = true,
+  suspense = false,
   ...options
 }: UseFetchProps<TData>) => {
   return useSWR<TData, Error>(key, fetchFn, {

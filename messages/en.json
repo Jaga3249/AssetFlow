@@ -29,12 +29,28 @@
     "confirm-password-required": "Please confirm your password",
     "passwords-do-not-match": "Passwords do not match",
     "invalid-email": "Please enter a valid email address",
-    "password-required": "Password is required"
+    "password-required": "Password is required",
+    "department-name-required": "Department name is required",
+    "roles-required": "At least one role is required",
+    "duplicate-role": "This role has already been added"
   },
   "header": {
     "organization-owner": "Organization Owner"
   },
   "common": {
     "logout": "Logout"
-  }
+  },
+  "add-department": "Add Department",
+  "department-name": "Department Name",
+  "department-name-placeholder": "e.g. Human Resources",
+  "role-name": "Role Name",
+  "role-name-placeholder": "e.g. Manager",
+  "add-role": "Add role",
+  "no-roles-added": "No roles added yet.",
+  "remove-role": "Remove {role}",
+  "roles": "Roles",
+  "clear": "Clear",
+  "close": "Close",
+  "cancel": "Cancel",
+  "save": "Save"
 }
