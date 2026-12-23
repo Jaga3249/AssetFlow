@@ -1,5 +1,6 @@
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
+import "mantine-datatable/styles.css";
 import { mantineHtmlProps, MantineProvider } from "@mantine/core";
 
 import { NextIntlClientProvider } from "next-intl";

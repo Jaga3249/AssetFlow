@@ -1,0 +1,5 @@
+.root[data-fullscreen] {
+  background: var(--mantine-color-body);
+  padding: var(--mantine-spacing-md);
+  overflow: auto;
+}

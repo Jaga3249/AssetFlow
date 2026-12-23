@@ -1,0 +1,18 @@
+Category table
+id
+name
+is_active (optional)
+created_at, updated_at (optional)
+Asset table
+id
+name
+category_id (foreign key to categories.id)
+status
+serial_number
+created_at, updated_at (optional)
+Recommendations
+Use category_id, not the category name text, so renaming a category doesn’t break assets.
+serial_number: make it unique when present, but allow NULL (some assets don’t have serials).
+status: use fixed values like available, assigned, maintenance, retired (enum/check constraint is fine).
+Consider adding asset_tag (e.g., AST-0001) as a human-friendly unique identifier.
+

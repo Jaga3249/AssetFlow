@@ -40,3 +40,22 @@ export const getCurrentUser = async () => {
 
   return user;
 };
+
+export const getOrganizationId = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) throw new Error("Unauthorized");
+
+  const { data: membership, error } = await supabase
+    .from("organization_members")
+    .select("organization_id")
+    .eq("user_id", user.id)
+    .eq("role", "owner")
+    .single();
+
+  if (error) throw error;
+
+  return membership;
+};

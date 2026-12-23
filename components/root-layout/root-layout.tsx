@@ -13,7 +13,7 @@ const RootLayout = ({ children }: RootLayoutProps) => {
     <AppShell
       header={{ height: 50 }}
       navbar={{ width: 240, breakpoint: "sm" }}
-      padding="md"
+      padding={0}
     >
       <Header />
       <Sidebar sidebarConfig={sidebarConfig} />
