@@ -32,17 +32,32 @@
     "password-required": "Password is required",
     "department-name-required": "Department name is required",
     "roles-required": "At least one role is required",
-    "duplicate-role": "This role has already been added"
+    "duplicate-role": "This role has already been added",
+    "category-name-required": "Category name is required",
+    "asset-name-required": "Asset name is required",
+    "category-required": "Category is required",
+    "serial-number-required": "Serial number is required"
   },
   "header": {
     "organization-owner": "Organization Owner"
   },
   "common": {
-    "logout": "Logout"
+    "logout": "Logout",
+    "back": "Back",
+    "settings": "Settings",
+    "columns": "Columns",
+    "reset-columns": "Reset columns",
+    "column": "Column {number}",
+    "fullscreen": "Fullscreen",
+    "exit-fullscreen": "Exit fullscreen",
+    "enter-fullscreen": "Enter fullscreen"
   },
   "add-department": "Add Department",
+  "add-category": "Add Category",
   "department-name": "Department Name",
   "department-name-placeholder": "e.g. Human Resources",
+  "category-name": "Category Name",
+  "category-name-placeholder": "e.g. Laptop",
   "role-name": "Role Name",
   "role-name-placeholder": "e.g. Manager",
   "add-role": "Add role",
@@ -52,5 +67,23 @@
   "clear": "Clear",
   "close": "Close",
   "cancel": "Cancel",
-  "save": "Save"
+  "save": "Save",
+  "assets": "Assets",
+  "add-asset": "Add Asset",
+  "status": "Status",
+  "select-status": "Select status",
+  "status-options": {
+    "available": "Available",
+    "assigned": "Assigned",
+    "maintenance": "Maintenance",
+    "not-assigned": "Not Assigned"
+  },
+  "asset-name": "Asset Name",
+  "asset-name-placeholder": "e.g. MacBook Pro",
+  "category": "Category",
+  "organization": "Organization",
+  "select-category": "Select category",
+  "serial-number": "Serial Number",
+  "serial-number-placeholder": "e.g. AST-XXXX",
+  "generate-serial-number": "Generate serial number"
 }
