@@ -4,6 +4,7 @@ import {
   CreateAssetParams,
   SearchAssetParams,
   SearchAssetResponse,
+  UpdateAssetParams,
 } from "./types";
 
 export const searchAsset = async (
@@ -61,4 +62,36 @@ export const createAsset = async ({
   if (error) throw error;
 
   return data as Asset;
+};
+
+export const updateAsset = async ({
+  id,
+  name,
+  categoryId,
+  status,
+  serialNumber,
+}: UpdateAssetParams) => {
+  const { data, error } = await supabase
+    .from("assets")
+    .update({
+      ...(name !== undefined && { name: name.trim() }),
+      ...(categoryId !== undefined && { category_id: categoryId }),
+      ...(status !== undefined && { status }),
+      ...(serialNumber !== undefined && {
+        serial_number: serialNumber?.trim() || null,
+      }),
+    })
+    .eq("id", id)
+    .select()
+    .single();
+
+  if (error) throw error;
+
+  return data as Asset;
+};
+
+export const deleteAsset = async (id: string) => {
+  const { error } = await supabase.from("assets").delete().eq("id", id);
+
+  if (error) throw error;
 };

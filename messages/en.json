@@ -50,7 +50,10 @@
     "column": "Column {number}",
     "fullscreen": "Fullscreen",
     "exit-fullscreen": "Exit fullscreen",
-    "enter-fullscreen": "Enter fullscreen"
+    "enter-fullscreen": "Enter fullscreen",
+    "actions": "Actions",
+    "update": "Update",
+    "delete": "Delete"
   },
   "add-department": "Add Department",
   "add-category": "Add Category",
@@ -70,6 +73,9 @@
   "save": "Save",
   "assets": "Assets",
   "add-asset": "Add Asset",
+  "edit-asset": "Edit Asset",
+  "delete-asset": "Delete Asset",
+  "delete-asset-confirmation": "Are you sure you want to delete \"{name}\"? This action cannot be undone.",
   "status": "Status",
   "select-status": "Select status",
   "status-options": {

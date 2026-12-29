@@ -10,6 +10,11 @@ import {
 import { useState, type ReactNode } from "react";
 
 import classes from "./index.module.css";
+import {
+  createSkeletonRecords,
+  SkeletonPagination,
+  toSkeletonColumns,
+} from "./table-skeleton";
 import { colKey, TableToolbarActions } from "./table-toolbar-actions";
 
 export type { DataTableColumn, DataTableSortStatus } from "mantine-datatable";
@@ -28,6 +33,7 @@ export type DataTableProps<T> = Omit<
 > & {
   leftSection?: ReactNode;
   rightSection?: ReactNode;
+  loading?: boolean;
   onPaginationChange?: (pagination: DataTablePagination) => void;
 };
 
@@ -41,6 +47,7 @@ export function DataTable<T>({
   onPaginationChange,
   leftSection,
   rightSection,
+  loading = false,
   ...props
 }: DataTableProps<T>) {
   const { ref, toggle, fullscreen } = useFullscreenElement();
@@ -69,23 +76,30 @@ export function DataTable<T>({
       updatePagination({ page: 1, pageSize: size });
   };
 
+  const visibleColumnDefs = visibleColumns.map(({ col }) => col);
   const tableProps = {
     ...props,
-    columns: visibleColumns.map(({ col }) => col),
-    records,
+    columns: loading
+      ? toSkeletonColumns(visibleColumnDefs)
+      : visibleColumnDefs,
+    records: loading
+      ? createSkeletonRecords(pagination.pageSize)
+      : records,
+    idAccessor: loading ? "id" : props.idAccessor,
     recordsPerPageOptions,
     page: pagination.page,
     onPageChange: (page: number) => updatePagination({ ...pagination, page }),
     recordsPerPage: pagination.pageSize,
     onRecordsPerPageChange: handlePageSizeChange,
-    renderPagination:
-      props.renderPagination ??
-      (({ Controls }: DataTablePaginationRenderContext) => (
-        <>
-          <Controls.Text />
-          <Controls.Pagination />
-        </>
-      )),
+    renderPagination: loading
+      ? SkeletonPagination
+      : (props.renderPagination ??
+        (({ Controls }: DataTablePaginationRenderContext) => (
+          <>
+            <Controls.Text />
+            <Controls.Pagination />
+          </>
+        ))),
   } as MantineDataTableProps<T>;
 
   return (
@@ -120,10 +134,14 @@ export function DataTable<T>({
 
       <MantineDataTable<T>
         withTableBorder
-        withColumnBorders
         highlightOnHover
         noRecordsText="No Record To show"
-        minHeight={records.length === 0 ? 200 : undefined}
+        minHeight={!loading && records.length === 0 ? 200 : undefined}
+        styles={{
+          header: {
+            backgroundColor: "var(--mantine-color-gray-0)",
+          },
+        }}
         {...tableProps}
       />
     </div>
