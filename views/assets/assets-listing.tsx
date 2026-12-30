@@ -7,30 +7,17 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/data-table";
+import { ErrorBoundary } from "@/components/errors/error-boundary";
 import { PageLayout } from "@/components/page-layout/page-layout";
 import { useFetch } from "@/hooks/use-fetch";
 import { searchAsset } from "@/services/assets/asset.service";
-import { AssetStatus } from "@/services/assets/enums";
+import type { Asset } from "@/services/assets/types";
 import { AddAssetDrawer } from "@/views/assets/add-asset-drawer";
+import { AssetRowActions } from "@/views/assets/asset-row-actions";
+import { statusColors, type AssetRow } from "@/views/assets/types";
+import { DeleteAssetModal } from "@/views/assets/delete-asset-modal";
+import { EditAssetDrawer } from "@/views/assets/edit-asset-drawer";
 import { AddCategoryDrawer } from "@/views/categories/add-category-drawer";
-import { ErrorBoundary } from "@/components/errors/error-boundary";
-
-type AssetRow = {
-  id: string;
-  name: string;
-  category: string;
-  organization: string;
-  serialNumber: string;
-  status: string;
-  statusKey: string;
-};
-
-const statusColors: Record<string, string> = {
-  [AssetStatus.Available]: "green",
-  [AssetStatus.Assigned]: "blue",
-  [AssetStatus.Maintenance]: "orange",
-  [AssetStatus.NotAssigned]: "gray",
-};
 
 export const AssetsListing = () => {
   const t = useTranslations();
@@ -38,6 +25,8 @@ export const AssetsListing = () => {
     useDisclosure(false);
   const [assetOpened, { open: openAsset, close: closeAsset }] =
     useDisclosure(false);
+  const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
+  const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null);
   const [{ page, pageSize }, setPagination] = useState({
     page: 1,
     pageSize: 10,
@@ -47,10 +36,16 @@ export const AssetsListing = () => {
     data: assets,
     isLoading,
     isValidating,
+    mutate: mutateAssets,
   } = useFetch({
     key: ["assets", String(page), String(pageSize)],
     fetchFn: () => searchAsset({ currentPage: page, pageSize }),
   });
+
+  const assetsById = useMemo(
+    () => new Map((assets?.items ?? []).map((asset) => [asset.id, asset])),
+    [assets],
+  );
 
   const rows = useMemo<AssetRow[]>(
     () =>
@@ -65,6 +60,8 @@ export const AssetsListing = () => {
       })),
     [assets, t],
   );
+
+  const handleSuccess = () => mutateAssets();
 
   const columns: DataTableColumn<AssetRow>[] = [
     { accessor: "name", title: t("asset-name"), sortable: true },
@@ -81,12 +78,24 @@ export const AssetsListing = () => {
         </Badge>
       ),
     },
+    {
+      accessor: "actions",
+      title: t("common.actions"),
+      width: 60,
+      textAlign: "center",
+      render: (row) => (
+        <AssetRowActions
+          onUpdate={() => setEditingAsset(assetsById.get(row.id) ?? null)}
+          onDelete={() => setDeletingAsset(assetsById.get(row.id) ?? null)}
+        />
+      ),
+    },
   ];
 
   return (
     <PageLayout
       title={t("assets")}
-      backLink="#"
+      withBackLink={false}
       rightSection={
         <>
           <Button
@@ -114,13 +123,28 @@ export const AssetsListing = () => {
         <DataTable
           columns={columns}
           records={rows}
-          fetching={isLoading || isValidating}
           totalRecords={assets?.totalRecord}
+          loading={isLoading}
+          fetching={isValidating && !isLoading}
           onPaginationChange={setPagination}
         />
       </ErrorBoundary>
       <AddCategoryDrawer opened={categoryOpened} close={closeCategory} />
       <AddAssetDrawer opened={assetOpened} close={closeAsset} />
+      {editingAsset && (
+        <EditAssetDrawer
+          asset={editingAsset}
+          close={() => setEditingAsset(null)}
+          onSuccess={handleSuccess}
+        />
+      )}
+      {deletingAsset && (
+        <DeleteAssetModal
+          asset={deletingAsset}
+          close={() => setDeletingAsset(null)}
+          onSuccess={handleSuccess}
+        />
+      )}
     </PageLayout>
   );
 };
