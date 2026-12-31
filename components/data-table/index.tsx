@@ -79,12 +79,8 @@ export function DataTable<T>({
   const visibleColumnDefs = visibleColumns.map(({ col }) => col);
   const tableProps = {
     ...props,
-    columns: loading
-      ? toSkeletonColumns(visibleColumnDefs)
-      : visibleColumnDefs,
-    records: loading
-      ? createSkeletonRecords(pagination.pageSize)
-      : records,
+    columns: loading ? toSkeletonColumns(visibleColumnDefs) : visibleColumnDefs,
+    records: loading ? createSkeletonRecords(pagination.pageSize) : records,
     idAccessor: loading ? "id" : props.idAccessor,
     recordsPerPageOptions,
     page: pagination.page,
@@ -103,7 +99,11 @@ export function DataTable<T>({
   } as MantineDataTableProps<T>;
 
   return (
-    <div className={classes.root} ref={ref}>
+    <div
+      className={classes.root}
+      data-fullscreen={fullscreen || undefined}
+      ref={ref}
+    >
       <Group justify="space-between" align="center" gap="sm" mb="sm">
         <Group gap="sm">
           <Select

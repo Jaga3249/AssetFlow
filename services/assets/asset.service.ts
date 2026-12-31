@@ -10,10 +10,11 @@ import {
 export const searchAsset = async (
   props: SearchAssetParams,
 ): Promise<SearchAssetResponse> => {
-  const { currentPage, pageSize } = props;
+  const { currentPage, pageSize, search } = props;
   const from = (currentPage - 1) * pageSize;
   const to = from + pageSize - 1;
-  const { data, error, count } = await supabase
+
+  let query = supabase
     .from("assets")
     .select(
       `
@@ -23,8 +24,14 @@ export const searchAsset = async (
       `,
       { count: "exact" },
     )
-    .order("created_at", { ascending: false })
-    .range(from, to);
+    .order("created_at", { ascending: false });
+
+  const trimmedSearch = search?.trim();
+  if (trimmedSearch) {
+    query = query.ilike("name", `%${trimmedSearch}%`);
+  }
+
+  const { data, error, count } = await query.range(from, to);
 
   if (error) throw error;
 

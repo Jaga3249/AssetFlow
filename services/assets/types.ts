@@ -33,6 +33,7 @@ export type SearchAssetResponse = {
 export interface SearchAssetParams {
   currentPage: number;
   pageSize: number;
+  search?: string;
 }
 
 export interface CreateAssetParams {
