@@ -1,11 +1,10 @@
 "use client";
 
-import { Badge, Button } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { IconPlus } from "@tabler/icons-react";
+import { Badge, Button, TextInput } from "@mantine/core";
+import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
+import { IconPlus, IconSearch } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
-
+import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { ErrorBoundary } from "@/components/errors/error-boundary";
 import { PageLayout } from "@/components/page-layout/page-layout";
@@ -14,9 +13,9 @@ import { searchAsset } from "@/services/assets/asset.service";
 import type { Asset } from "@/services/assets/types";
 import { AddAssetDrawer } from "@/views/assets/add-asset-drawer";
 import { AssetRowActions } from "@/views/assets/asset-row-actions";
-import { statusColors, type AssetRow } from "@/views/assets/types";
 import { DeleteAssetModal } from "@/views/assets/delete-asset-modal";
 import { EditAssetDrawer } from "@/views/assets/edit-asset-drawer";
+import { statusColors, type AssetRow } from "@/views/assets/types";
 import { AddCategoryDrawer } from "@/views/categories/add-category-drawer";
 
 export const AssetsListing = () => {
@@ -31,37 +30,30 @@ export const AssetsListing = () => {
     page: 1,
     pageSize: 10,
   });
+  const [search, setSearch] = useState("");
+  const [debouncedSearch] = useDebouncedValue(search, 400);
 
   const {
     data: assets,
     isLoading,
-    isValidating,
     mutate: mutateAssets,
   } = useFetch({
-    key: ["assets", String(page), String(pageSize)],
-    fetchFn: () => searchAsset({ currentPage: page, pageSize }),
+    key: ["assets", String(page), String(pageSize), debouncedSearch],
+    fetchFn: () =>
+      searchAsset({ currentPage: page, pageSize, search: debouncedSearch }),
   });
 
-  const assetsById = useMemo(
-    () => new Map((assets?.items ?? []).map((asset) => [asset.id, asset])),
-    [assets],
-  );
-
-  const rows = useMemo<AssetRow[]>(
-    () =>
-      (assets?.items ?? []).map((asset) => ({
-        id: asset.id,
-        name: asset.name,
-        category: asset.categoryName ?? "-",
-        organization: asset.organizationName ?? "-",
-        serialNumber: asset.serial_number ?? "-",
-        status: t(`status-options.${asset.status.replace(/\s+/g, "-")}`),
-        statusKey: asset.status,
-      })),
-    [assets, t],
-  );
-
-  const handleSuccess = () => mutateAssets();
+  const getAsset = (id: string) =>
+    assets?.items?.find((item) => item.id === id) ?? null;
+  const rows = assets?.items?.map((asset) => ({
+    id: asset.id,
+    name: asset.name,
+    category: asset.categoryName ?? "-",
+    organization: asset.organizationName ?? "-",
+    serialNumber: asset.serial_number ?? "-",
+    status: t(`status-options.${asset.status.replace(/\s+/g, "-")}`),
+    statusKey: asset.status,
+  }));
 
   const columns: DataTableColumn<AssetRow>[] = [
     { accessor: "name", title: t("asset-name"), sortable: true },
@@ -85,8 +77,8 @@ export const AssetsListing = () => {
       textAlign: "center",
       render: (row) => (
         <AssetRowActions
-          onUpdate={() => setEditingAsset(assetsById.get(row.id) ?? null)}
-          onDelete={() => setDeletingAsset(assetsById.get(row.id) ?? null)}
+          onUpdate={() => setEditingAsset(getAsset(row.id))}
+          onDelete={() => setDeletingAsset(getAsset(row.id))}
         />
       ),
     },
@@ -98,24 +90,21 @@ export const AssetsListing = () => {
       withBackLink={false}
       rightSection={
         <>
-          <Button
-            variant="default"
-            size="xs"
-            leftSection={<IconPlus size={15} />}
-            bdrs="xs"
-            onClick={openCategory}
-          >
-            {t("add-category")}
-          </Button>
-          <Button
-            variant="default"
-            size="xs"
-            leftSection={<IconPlus size={15} />}
-            bdrs="xs"
-            onClick={openAsset}
-          >
-            {t("add-asset")}
-          </Button>
+          {[
+            { label: t("add-category"), onClick: openCategory },
+            { label: t("add-asset"), onClick: openAsset },
+          ].map(({ label, onClick }) => (
+            <Button
+              key={label}
+              variant="default"
+              size="xs"
+              bdrs="xs"
+              leftSection={<IconPlus size={15} />}
+              onClick={onClick}
+            >
+              {label}
+            </Button>
+          ))}
         </>
       }
     >
@@ -125,8 +114,15 @@ export const AssetsListing = () => {
           records={rows}
           totalRecords={assets?.totalRecord}
           loading={isLoading}
-          fetching={isValidating && !isLoading}
           onPaginationChange={setPagination}
+          leftSection={
+            <TextInput
+              placeholder="Search by asset name"
+              leftSection={<IconSearch size={18} />}
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+            />
+          }
         />
       </ErrorBoundary>
       <AddCategoryDrawer opened={categoryOpened} close={closeCategory} />
@@ -135,14 +131,14 @@ export const AssetsListing = () => {
         <EditAssetDrawer
           asset={editingAsset}
           close={() => setEditingAsset(null)}
-          onSuccess={handleSuccess}
+          onSuccess={mutateAssets}
         />
       )}
       {deletingAsset && (
         <DeleteAssetModal
           asset={deletingAsset}
           close={() => setDeletingAsset(null)}
-          onSuccess={handleSuccess}
+          onSuccess={mutateAssets}
         />
       )}
     </PageLayout>
