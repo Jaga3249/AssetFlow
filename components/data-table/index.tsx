@@ -34,7 +34,9 @@ export type DataTableProps<T> = Omit<
   leftSection?: ReactNode;
   rightSection?: ReactNode;
   loading?: boolean;
+  page?: number;
   onPaginationChange?: (pagination: DataTablePagination) => void;
+  searchUI?: ReactNode;
 };
 
 const PAGE_SIZES = [10, 20, 30, 40, 50];
@@ -45,9 +47,11 @@ export function DataTable<T>({
   records = [],
   recordsPerPageOptions = PAGE_SIZES,
   onPaginationChange,
+  page: controlledPage,
   leftSection,
   rightSection,
   loading = false,
+  searchUI,
   ...props
 }: DataTableProps<T>) {
   const { ref, toggle, fullscreen } = useFullscreenElement();
@@ -83,8 +87,9 @@ export function DataTable<T>({
     records: loading ? createSkeletonRecords(pagination.pageSize) : records,
     idAccessor: loading ? "id" : props.idAccessor,
     recordsPerPageOptions,
-    page: pagination.page,
-    onPageChange: (page: number) => updatePagination({ ...pagination, page }),
+    page: controlledPage ?? pagination.page,
+    onPageChange: (nextPage: number) =>
+      updatePagination({ ...pagination, page: nextPage }),
     recordsPerPage: pagination.pageSize,
     onRecordsPerPageChange: handlePageSizeChange,
     renderPagination: loading
@@ -105,20 +110,24 @@ export function DataTable<T>({
       ref={ref}
     >
       <Group justify="space-between" align="center" gap="sm" mb="sm">
-        <Group gap="sm">
-          <Select
-            aria-label="Rows per page"
-            data={[...new Set([...recordsPerPageOptions, pagination.pageSize])]
-              .sort((a, b) => a - b)
-              .map(String)}
-            value={String(pagination.pageSize)}
-            onChange={(value) => handlePageSizeChange(Number(value))}
-            allowDeselect={false}
-            w={80}
-          />
+        {leftSection ?? (
+          <Group gap="sm">
+            <Select
+              aria-label="Rows per page"
+              data={[
+                ...new Set([...recordsPerPageOptions, pagination.pageSize]),
+              ]
+                .sort((a, b) => a - b)
+                .map(String)}
+              value={String(pagination.pageSize)}
+              onChange={(value) => handlePageSizeChange(Number(value))}
+              allowDeselect={false}
+              w={80}
+            />
 
-          {leftSection}
-        </Group>
+            {searchUI}
+          </Group>
+        )}
 
         {rightSection ?? (
           <TableToolbarActions

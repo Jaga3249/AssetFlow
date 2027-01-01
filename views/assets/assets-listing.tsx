@@ -1,16 +1,37 @@
 "use client";
 
-import { Badge, Button, TextInput } from "@mantine/core";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Group,
+  SimpleGrid,
+  Skeleton,
+  Stack,
+  Text,
+  TextInput,
+  ThemeIcon,
+} from "@mantine/core";
 import { useDebouncedValue, useDisclosure } from "@mantine/hooks";
-import { IconPlus, IconSearch } from "@tabler/icons-react";
+import {
+  IconBox,
+  IconCircleCheck,
+  IconFileTextFilled,
+  IconPlus,
+  IconSearch,
+  IconTool,
+  IconUserCheck,
+} from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/data-table";
 import { ErrorBoundary } from "@/components/errors/error-boundary";
 import { PageLayout } from "@/components/page-layout/page-layout";
 import { useFetch } from "@/hooks/use-fetch";
-import { searchAsset } from "@/services/assets/asset.service";
+import { getAssetStats, searchAsset } from "@/services/assets/asset.service";
 import type { Asset } from "@/services/assets/types";
+import { getOrganizationId } from "@/services/organization/organization.service";
 import { AddAssetDrawer } from "@/views/assets/add-asset-drawer";
 import { AssetRowActions } from "@/views/assets/asset-row-actions";
 import { DeleteAssetModal } from "@/views/assets/delete-asset-modal";
@@ -33,6 +54,12 @@ export const AssetsListing = () => {
   const [search, setSearch] = useState("");
   const [debouncedSearch] = useDebouncedValue(search, 400);
 
+  const { data: org } = useFetch({
+    key: ["current-user"],
+    fetchFn: getOrganizationId,
+  });
+  const orgId = org?.organization_id;
+
   const {
     data: assets,
     isLoading,
@@ -42,6 +69,25 @@ export const AssetsListing = () => {
     fetchFn: () =>
       searchAsset({ currentPage: page, pageSize, search: debouncedSearch }),
   });
+
+  const {
+    data: stats,
+    isLoading: isStatsLoading,
+    mutate: mutateStats,
+  } = useFetch({
+    key: orgId ? ["asset-stats", orgId] : null,
+    fetchFn: () => getAssetStats(orgId as string),
+  });
+
+  const refresh = async () => {
+    await mutateAssets();
+    await mutateStats();
+  };
+
+  const handleAssetClose = () => {
+    closeAsset();
+    void refresh();
+  };
 
   const getAsset = (id: string) =>
     assets?.items?.find((item) => item.id === id) ?? null;
@@ -54,6 +100,33 @@ export const AssetsListing = () => {
     status: t(`status-options.${asset.status.replace(/\s+/g, "-")}`),
     statusKey: asset.status,
   }));
+
+  const statCards = [
+    {
+      label: t("total-assets"),
+      value: stats?.total ?? 0,
+      icon: IconBox,
+      color: "blue",
+    },
+    {
+      label: t("available-assets"),
+      value: stats?.available ?? 0,
+      icon: IconCircleCheck,
+      color: "green",
+    },
+    {
+      label: t("assigned-assets"),
+      value: stats?.assigned ?? 0,
+      icon: IconUserCheck,
+      color: "indigo",
+    },
+    {
+      label: t("maintenance-assets"),
+      value: stats?.maintenance ?? 0,
+      icon: IconTool,
+      color: "orange",
+    },
+  ];
 
   const columns: DataTableColumn<AssetRow>[] = [
     { accessor: "name", title: t("asset-name"), sortable: true },
@@ -86,7 +159,16 @@ export const AssetsListing = () => {
 
   return (
     <PageLayout
-      title={t("assets")}
+      title={
+        <Group gap="sm">
+          <Avatar radius="xs" color="blue" size="sm">
+            {<IconFileTextFilled size={16} />}
+          </Avatar>
+          <Text fw={600} size="sm">
+            {t("assets")}
+          </Text>
+        </Group>
+      }
       withBackLink={false}
       rightSection={
         <>
@@ -109,36 +191,66 @@ export const AssetsListing = () => {
       }
     >
       <ErrorBoundary>
-        <DataTable
-          columns={columns}
-          records={rows}
-          totalRecords={assets?.totalRecord}
-          loading={isLoading}
-          onPaginationChange={setPagination}
-          leftSection={
-            <TextInput
-              placeholder="Search by asset name"
-              leftSection={<IconSearch size={18} />}
-              value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)}
-            />
-          }
-        />
+        <Stack gap="md">
+          <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="md">
+            {statCards.map((card) => (
+              <Card key={card.label} withBorder radius="md" padding="md">
+                <Group justify="space-between" align="flex-start" wrap="nowrap">
+                  <Stack gap={4}>
+                    <Text size="xs" c="dimmed" fw={500}>
+                      {card.label}
+                    </Text>
+                    {isStatsLoading ? (
+                      <Skeleton height={28} width={48} />
+                    ) : (
+                      <Text fw={700} size="xl" lh={1.2}>
+                        {card.value}
+                      </Text>
+                    )}
+                  </Stack>
+                  <ThemeIcon
+                    variant="light"
+                    color={card.color}
+                    size="lg"
+                    radius="md"
+                  >
+                    <card.icon size={18} />
+                  </ThemeIcon>
+                </Group>
+              </Card>
+            ))}
+          </SimpleGrid>
+          <DataTable
+            columns={columns}
+            records={rows}
+            totalRecords={assets?.totalRecord}
+            loading={isLoading}
+            onPaginationChange={setPagination}
+            searchUI={
+              <TextInput
+                placeholder="Search by asset name"
+                leftSection={<IconSearch size={18} />}
+                value={search}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+              />
+            }
+          />
+        </Stack>
       </ErrorBoundary>
       <AddCategoryDrawer opened={categoryOpened} close={closeCategory} />
-      <AddAssetDrawer opened={assetOpened} close={closeAsset} />
+      <AddAssetDrawer opened={assetOpened} close={handleAssetClose} />
       {editingAsset && (
         <EditAssetDrawer
           asset={editingAsset}
           close={() => setEditingAsset(null)}
-          onSuccess={mutateAssets}
+          onSuccess={refresh}
         />
       )}
       {deletingAsset && (
         <DeleteAssetModal
           asset={deletingAsset}
           close={() => setDeletingAsset(null)}
-          onSuccess={mutateAssets}
+          onSuccess={refresh}
         />
       )}
     </PageLayout>
