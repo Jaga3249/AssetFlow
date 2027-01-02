@@ -1,4 +1,5 @@
 import { supabase } from "@/supabase/client";
+import { AssetStatus } from "./enums";
 import {
   Asset,
   CreateAssetParams,
@@ -101,4 +102,59 @@ export const deleteAsset = async (id: string) => {
   const { error } = await supabase.from("assets").delete().eq("id", id);
 
   if (error) throw error;
+};
+
+export type AssetStats = {
+  total: number;
+  available: number;
+  assigned: number;
+  maintenance: number;
+  notAssigned: number;
+};
+
+// Get asset counts for summary cards
+export const getAssetStats = async (
+  organizationId: string,
+): Promise<AssetStats> => {
+  const [totalRes, availableRes, assignedRes, maintenanceRes, notAssignedRes] =
+    await Promise.all([
+      supabase
+        .from("assets")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", organizationId),
+      supabase
+        .from("assets")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", organizationId)
+        .eq("status", AssetStatus.Available),
+      supabase
+        .from("assets")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", organizationId)
+        .eq("status", AssetStatus.Assigned),
+      supabase
+        .from("assets")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", organizationId)
+        .eq("status", AssetStatus.Maintenance),
+      supabase
+        .from("assets")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", organizationId)
+        .eq("status", AssetStatus.NotAssigned),
+    ]);
+
+  if (totalRes.error) throw totalRes.error;
+  if (availableRes.error) throw availableRes.error;
+  if (assignedRes.error) throw assignedRes.error;
+  if (maintenanceRes.error) throw maintenanceRes.error;
+  if (notAssignedRes.error) throw notAssignedRes.error;
+
+  return {
+    total: totalRes.count ?? 0,
+    available: availableRes.count ?? 0,
+    assigned: assignedRes.count ?? 0,
+    maintenance: maintenanceRes.count ?? 0,
+    notAssigned: notAssignedRes.count ?? 0,
+  };
 };

@@ -5,6 +5,42 @@ interface CreateDepartmentParams {
   roles: string[];
 }
 
+export interface Department {
+  id: string;
+  name: string;
+}
+
+export interface Role {
+  id: string;
+  department_id: string;
+  name: string;
+}
+
+export const searchDepartments = async (): Promise<Department[]> => {
+  const { data, error } = await supabase
+    .from("departments")
+    .select("id, name")
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+
+  return data;
+};
+
+export const getRolesByDepartment = async (
+  departmentId: string,
+): Promise<Role[]> => {
+  const { data, error } = await supabase
+    .from("roles")
+    .select("id, department_id, name")
+    .eq("department_id", departmentId)
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+
+  return (data ?? []) as Role[];
+};
+
 export async function createDepartment({
   name,
   roles,

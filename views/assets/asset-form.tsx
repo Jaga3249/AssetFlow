@@ -1,13 +1,20 @@
 "use client";
 
-import { ActionIcon, Group, Select, Stack, TextInput } from "@mantine/core";
+import {
+  ActionIcon,
+  Alert,
+  Group,
+  Select,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import { IconRefresh } from "@tabler/icons-react";
 import { useTranslations } from "next-intl";
 import type { UseFormReturnType } from "@mantine/form";
 
+import { FormStore } from "@/components/form/form-store";
 import { AssetStatus } from "@/services/assets/enums";
 import classes from "./asset.module.css";
-import { AssetDrawerFooter } from "./drawer-parts";
 import { AssetFormValues } from "./validation";
 
 const field = { size: "sm" as const, classNames: { label: classes.label } };
@@ -42,62 +49,60 @@ export function AssetForm({
   ];
 
   return (
-    <form
+    <FormStore
       onSubmit={form.onSubmit(onSubmit)}
-      noValidate
-      className={classes.form}
+      onCancel={onCancel}
+      loading={isMutating}
+      disabled={isMutating}
     >
-      <Stack className={classes.content}>
-        <TextInput
-          label={t("asset-name")}
-          placeholder={t("asset-name-placeholder")}
-          withAsterisk
-          {...field}
-          {...form.getInputProps("name")}
-        />
-        <Select
-          label={t("category")}
-          placeholder={t("select-category")}
-          withAsterisk
-          data={categoryOptions}
-          {...field}
-          {...form.getInputProps("categoryId")}
-        />
-        <Select
-          label={t("status")}
-          placeholder={t("select-status")}
-          withAsterisk
-          data={statusOptions}
-          {...field}
-          {...form.getInputProps("status")}
-        />
-        <Group align="flex-end" gap="xs" wrap="nowrap">
-          <TextInput
-            label={t("serial-number")}
-            placeholder={t("serial-number-placeholder")}
-            withAsterisk
-            style={{ flex: 1 }}
-            {...field}
-            {...form.getInputProps("serialNumber")}
-          />
-          <ActionIcon
-            {...iconButtonProps}
-            size={36}
-            aria-label={t("generate-serial-number")}
-            onClick={() =>
-              form.setFieldValue("serialNumber", generateSerialNumber())
-            }
-          >
-            <IconRefresh size={16} />
-          </ActionIcon>
-        </Group>
-      </Stack>
-
-      <AssetDrawerFooter
-        error={error}
-        isMutating={isMutating}
-        onCancel={onCancel}
+      {error && (
+        <Alert color="red">
+          <Text size="xs">{error.message}</Text>
+        </Alert>
+      )}
+      <TextInput
+        label={t("asset-name")}
+        placeholder={t("asset-name-placeholder")}
+        withAsterisk
+        {...field}
+        {...form.getInputProps("name")}
       />
-    </form>
+      <Select
+        label={t("category")}
+        placeholder={t("select-category")}
+        withAsterisk
+        data={categoryOptions}
+        {...field}
+        {...form.getInputProps("categoryId")}
+      />
+      <Select
+        label={t("status")}
+        placeholder={t("select-status")}
+        withAsterisk
+        data={statusOptions}
+        {...field}
+        {...form.getInputProps("status")}
+      />
+      <Group align="flex-end" gap="xs" wrap="nowrap">
+        <TextInput
+          label={t("serial-number")}
+          placeholder={t("serial-number-placeholder")}
+          withAsterisk
+          style={{ flex: 1 }}
+          {...field}
+          {...form.getInputProps("serialNumber")}
+        />
+        <ActionIcon
+          {...iconButtonProps}
+          size={36}
+          aria-label={t("generate-serial-number")}
+          onClick={() =>
+            form.setFieldValue("serialNumber", generateSerialNumber())
+          }
+        >
+          <IconRefresh size={16} />
+        </ActionIcon>
+      </Group>
+    </FormStore>
   );
 }
